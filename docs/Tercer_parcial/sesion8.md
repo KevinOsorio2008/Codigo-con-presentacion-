@@ -150,3 +150,164 @@ bt.close()
 cv2.destroyAllWindows()
 
 ```
+
+
+
+
+## Explicacion del codigo 
+
+### 1. Inicialización de parámetros
+
+Se establecen las variables necesarias para calcular el error de posición y controlar el movimiento del robot.
+
+Se define el centro de la pantalla mediante las coordenadas:
+
+- `mx = 320`: coordenada horizontal del centro.
+- `my = 240`: coordenada vertical del centro.
+
+También se inicializan las variables del controlador PID:
+
+- `Kp = 2`: constante proporcional.
+- `Ki = 0.5`: constante integral.
+- `Kd = 1`: constante derivativa.
+
+Además, se definen las dimensiones utilizadas para el modelo cinemático del robot:
+
+- `L = 15`: distancia entre las ruedas.
+- `r = 5`: radio de las ruedas.
+
+### 2. Inicialización de la cámara y comunicación
+
+Se configura la cámara mediante `cv2.VideoCapture(0)` para capturar imágenes en tiempo real.
+
+También se establece la comunicación serial mediante PySerial, utilizando el puerto COM8 y una velocidad de transmisión de 115200 baudios.
+
+### 3. Detección de códigos QR
+
+Se utiliza `cv2.QRCodeDetector()` para identificar códigos QR presentes en la imagen.
+
+Cuando se detecta un código, se obtienen sus cuatro esquinas y se calcula su centro mediante el promedio de sus coordenadas.
+
+Posteriormente, se dibuja su contorno y se muestra su posición en la imagen.
+
+### 4. Detección de marcadores ArUco
+
+Se configura un detector utilizando el diccionario `DICT_4X4_50`.
+
+Mediante `aruco_detector.detectMarkers()` se identifican los marcadores ArUco presentes en la imagen.
+
+Para cada marcador detectado, el programa obtiene sus esquinas y calcula las coordenadas de su centro:
+
+- `cx`: posición horizontal.
+- `cy`: posición vertical.
+
+También se calcula su orientación angular (`theta_actual`) utilizando la función `math.atan2()` y la posición del borde frontal del marcador.
+
+### 5. Cálculo del error de posición
+
+El programa compara el centro del marcador ArUco con el centro de la pantalla.
+
+Se utiliza la fórmula:
+
+**Error = Posición deseada - Posición actual**
+
+Las operaciones son:
+
+- `error_x = mx - cx`
+- `error_y = my - cy`
+
+El resultado indica qué tan lejos se encuentra el marcador del centro de la imagen, tanto horizontal como verticalmente.
+
+### 6. Controlador PID
+
+Se implementa un controlador PID para calcular la respuesta de movimiento a partir del error de posición.
+
+El controlador utiliza tres componentes:
+
+**Proporcional (P):**
+
+Calcula una respuesta en función del error actual.
+
+**Integral (I):**
+
+Acumula los errores anteriores a lo largo del tiempo para considerar desviaciones persistentes.
+
+**Derivativo (D):**
+
+Calcula la variación del error respecto al tiempo para considerar qué tan rápido está cambiando la posición.
+
+Primero se calcula el tiempo transcurrido entre iteraciones (`dif_tiempo`).
+
+Después se calculan las derivadas y las integrales de los errores horizontal y vertical.
+
+Finalmente, se obtienen las velocidades:
+
+- `Vx`: componente horizontal de la velocidad.
+- `Vy`: componente vertical de la velocidad.
+
+Ambas se calculan utilizando las constantes PID establecidas.
+
+### 7. Conversión a velocidades del robot
+
+Una vez obtenidas las velocidades horizontal y vertical, se realiza una transformación para convertirlas en velocidades lineales y angulares del robot.
+
+Primero se calcula el ángulo deseado:
+
+`theta_deseado = atan2(Vy, Vx)`
+
+Después se obtiene la diferencia angular entre la orientación deseada y la orientación actual:
+
+`dif_theta = theta_deseado - theta_actual`
+
+Se calcula la velocidad lineal mediante la magnitud del vector de velocidad:
+
+`V = hypot(Vx, Vy)`
+
+También se calcula la velocidad angular:
+
+`w = Kp_theta * dif_theta`
+
+Finalmente, se utiliza el modelo cinemático de un robot diferencial para obtener las velocidades de las ruedas:
+
+- `wheel_left`: velocidad de la rueda izquierda.
+- `wheel_right`: velocidad de la rueda derecha.
+
+### 8. Comunicación con el ESP32
+
+Las velocidades calculadas se convierten en un mensaje de texto separado por comas.
+
+El mensaje contiene la velocidad de la rueda izquierda y la velocidad de la rueda derecha.
+
+Posteriormente, se transmite mediante comunicación serial al ESP32, donde puede utilizarse para controlar los motores del carrito.
+
+### 9. Visualización y finalización
+
+Durante la ejecución se muestra una ventana con la imagen de la cámara, los marcadores detectados, sus centros, la orientación y los errores de posición.
+
+También se imprimen las velocidades calculadas en la terminal.
+
+Al presionar la tecla `q`, se finaliza la captura, se cierra la comunicación serial y se liberan los recursos utilizados.
+
+## Variables principales
+
+| Variable | Función |
+|---|---|
+| `mx`, `my` | Centro de la pantalla. |
+| `cx`, `cy` | Centro del marcador ArUco. |
+| `error_x`, `error_y` | Error de posición. |
+| `Kp`, `Ki`, `Kd` | Constantes del controlador PID. |
+| `Vx`, `Vy` | Componentes de velocidad calculadas. |
+| `theta_actual` | Orientación actual del robot. |
+| `theta_deseado` | Orientación hacia el objetivo. |
+| `V` | Velocidad lineal calculada. |
+| `w` | Velocidad angular calculada. |
+| `wheel_left` | Velocidad de la rueda izquierda. |
+| `wheel_right` | Velocidad de la rueda derecha. |
+
+## Objetivo dentro del proyecto de robótica
+
+Este programa representa la parte de procesamiento de visión artificial y control de movimiento del carrito.
+
+Su función es identificar la posición y orientación del marcador ArUco, calcular la diferencia respecto al centro de la imagen y generar las velocidades correspondientes para las ruedas.
+
+De esta manera, se busca implementar un sistema de seguimiento autónomo que permita al carrito ajustar su movimiento de acuerdo con la posición detectada por la cámara.

@@ -70,6 +70,87 @@ while True:
  
 camara.release()
 cv2.destroyAllWindows()
-
 ```
+## Funcionamiento del programa
+
+El programa se divide en las siguientes etapas:
+
+### 1. Inicialización de la cámara
+
+Se utiliza `cv2.VideoCapture(0)` para activar la cámara principal del equipo.
+
+Posteriormente, se verifica que la cámara esté funcionando correctamente. Si no se puede abrir, el programa muestra un error.
+
+### 2. Configuración del rango de color azul
+
+Se establecen dos arreglos que definen el rango de color azul que el programa debe detectar:
+
+- `azul_min`: valor mínimo del rango HSV.
+- `azul_max`: valor máximo del rango HSV.
+
+Se utiliza el espacio de color HSV (Matiz, Saturación y Valor), ya que permite identificar colores de una manera más práctica que el espacio BGR.
+
+### 3. Reducción de ruido
+
+Se aplica un filtro `medianBlur` con un tamaño de 9 para reducir pequeñas variaciones y ruido en la imagen.
+
+Después, se convierte la imagen del espacio BGR a HSV mediante `cv2.cvtColor()`.
+
+### 4. Creación de la máscara
+
+Se utiliza `cv2.inRange()` para identificar los píxeles que se encuentran dentro del rango de color azul establecido.
+
+El resultado es una imagen binaria donde los píxeles azules aparecen en blanco y el resto en negro.
+
+### 5. Limpieza de la máscara
+
+Se aplican dos operaciones morfológicas:
+
+- **MORPH_OPEN:** elimina pequeños puntos de ruido.
+- **MORPH_CLOSE:** rellena pequeños huecos dentro de los objetos detectados.
+
+Para estas operaciones se utiliza un elemento estructurante elíptico de 9 × 9 píxeles.
+
+### 6. Detección de contornos
+
+Mediante `cv2.findContours()` se identifican los contornos de los objetos presentes en la máscara.
+
+Se establece un área mínima de 1000 píxeles para ignorar objetos demasiado pequeños y evitar detecciones innecesarias.
+
+### 7. Localización del objeto
+
+Para cada objeto válido se realizan tres acciones:
+
+- Se dibuja su contorno en color verde.
+- Se dibuja un rectángulo rojo que delimita el objeto.
+- Se calcula su centro utilizando los momentos del contorno.
+
+Las coordenadas del centro se calculan mediante:
+
+- `centro_x = m["m10"] / m["m00"]`
+- `centro_y = m["m01"] / m["m00"]`
+
+Finalmente, se dibuja un círculo en el centro del objeto y se imprimen sus coordenadas en la terminal.
+
+### 8. Visualización y cierre
+
+El programa muestra dos ventanas:
+
+- **Cámara:** imagen original capturada.
+- **Color azul detectado:** imagen procesada con los objetos identificados.
+
+Para finalizar el programa se presiona la tecla `q`. Después, se libera la cámara y se cierran las ventanas.
+
+
+## Resultado esperado
+
+Al ejecutar el programa, la cámara detectará los objetos que se encuentren dentro del rango de color azul configurado.
+
+El sistema identificará su posición, dibujará los elementos visuales correspondientes y mostrará las coordenadas de su centro en tiempo real.
+
+## Aplicación en el proyecto
+
+Este código funciona como una base para implementar sistemas de seguimiento de objetos mediante visión artificial.
+
+La información obtenida, especialmente las coordenadas del centro del objeto, puede utilizarse posteriormente para calcular su posición respecto a la cámara y desarrollar sistemas de seguimiento y control de movimiento para un robot móvil.
 

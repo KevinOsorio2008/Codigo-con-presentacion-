@@ -7,9 +7,9 @@ camara = cv2.VideoCapture(0)
 if not camara.isOpened():
     raise RuntimeError("No se pudo abrir la cámara")
  
-# Rango del color azul en HSV (en OpenCV H va de 0 a 179)
-azul_min = np.array([95, 80, 50], dtype=np.uint8)
-azul_max = np.array([130, 255, 255], dtype=np.uint8)
+# Rango del color verde de la pelota
+verde_min = np.array([35, 40, 20], dtype=np.uint8)
+verde_max = np.array([90, 255, 255], dtype=np.uint8)
  
 # Filtro para quitar manchitas y rellenar huecos
 filtro = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
@@ -26,8 +26,8 @@ while True:
     suave = cv2.medianBlur(imagen, 9)
     hsv = cv2.cvtColor(suave, cv2.COLOR_BGR2HSV)
  
-    # Dejo solo lo que sea azul
-    mascara = cv2.inRange(hsv, azul_min, azul_max)
+    # Dejo solo lo que sea verde
+    mascara = cv2.inRange(hsv, verde_min, verde_max)
  
     # Abrir quita puntitos de ruido, cerrar rellena huecos
     mascara = cv2.morphologyEx(mascara, cv2.MORPH_OPEN, filtro, iterations=1)
