@@ -8,7 +8,7 @@ import time
 # 1. CONFIGURACION
 # ==========================================
 
-URL = "http://192.168.0.34:8080/video"  # 0 = camara integrada, 1 = webcam externa
+URL = 1  # 0 = camara integrada, 1 = webcam externa
 
 
 PUERTO_COM = "COM9"   # Puerto Bluetooth de tu ESP32
