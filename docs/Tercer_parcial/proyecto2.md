@@ -774,7 +774,7 @@ void loop() {
 ```
 
 
-[Ver demostración en video del carro](https://www.youtube.com/shorts/yfzv5Cwkg5k)
+[Ver demostración en video del carro](https://youtube.com/shorts/yfzv5Cwkg5k?si=8_FWNNvtEcCr-fw6)
 
 
 ## Reflexión Final
